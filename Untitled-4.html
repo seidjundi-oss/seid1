@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>School Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            text-align: left;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .tab {
+            display: none;
+        }
+
+        .tab.active {
+            display: block;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .nav button {
+            width: auto;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>School Management System</h1>
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <div class="nav">
+            <button onclick="showTab('loginTab')">Login</button>
+            <button onclick="showTab('registerTab')">Register</button>
+            <button onclick="showTab('studentsTab')">Students</button>
+            <button onclick="showTab('teachersTab')">Teachers</button>
+            <button onclick="showTab('adminTab')">Admin Panel</button>
+        </div>
+
+        <!-- Login Tab -->
+        <div id="loginTab" class="tab active">
+            <h2>Login</h2>
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="login()">Login</button>
+            <button onclick="forgetPassword()">Forgot Password</button>
+        </div>
+
+        <!-- Registration Tab -->
+        <div id="registerTab" class="tab">
+            <h2>Register</h2>
+            <input type="text" id="regUsername" placeholder="Username">
+            <input type="password" id="regPassword" placeholder="Password">
+            <input type="email" id="regEmail" placeholder="Email">
+            <button onclick="register()">Register</button>
+        </div>
+
+        <!-- Students Tab -->
+        <div id="studentsTab" class="tab">
+            <h2>Manage Students</h2>
+            <input type="text" id="stuName" placeholder="Student Name">
+            <input type="number" id="stuAge" placeholder="Age">
+            <input type="text" id="stuDept" placeholder="Department">
+            <select id="stuGrade">
+                <option value="">Select Grade</option>
+                <option value="1">Grade 1</option>
+                <option value="2">Grade 2</option>
+                <option value="3">Grade 3</option>
+                <option value="4">Grade 4</option>
+                <option value="5">Grade 5</option>
+            </select>
+            <button onclick="addStudent()">Add Student</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Department</th>
+                        <th>Grade</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Teachers Tab -->
+        <div id="teachersTab" class="tab">
+            <h2>Manage Teachers</h2>
+            <input type="text" id="teacherName" placeholder="Teacher Name">
+            <input type="text" id="teacherDept" placeholder="Department">
+            <input type="text" id="teacherSubject" placeholder="Subject">
+            <button onclick="addTeacher()">Add Teacher</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Subject</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Admin Panel Tab -->
+        <div id="adminTab" class="tab">
+            <h2>Admin Panel</h2>
+            <p>Manage all users, students, and teachers here.</p>
+            <p><i>Note: Frontend simulation only, data resets on reload.</i></p>
+        </div>
+    </div>
+
+    <script>
+        // Tabs
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // User simulation
+        let users = [];
+        let students = [];
+        let teachers = [];
+
+        // Register
+        function register() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const email = document.getElementById('regEmail').value;
+            if (!username || !password || !email) return alert("Fill all fields!");
+            users.push({ username, password, email });
+            alert("User registered successfully!");
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regEmail').value = '';
+        }
+
+        // Login
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) alert("Login successful!");
+            else alert("Invalid credentials!");
+        }
+
+        // Forget password
+        function forgetPassword() {
+            const email = prompt("Enter your registered email:");
+            const user = users.find(u => u.email === email);
+            if (user) alert("Your password is: " + user.password);
+            else alert("Email not found!");
+        }
+
+        // Students
+        function addStudent() {
+            const name = document.getElementById('stuName').value;
+            const age = document.getElementById('stuAge').value;
+            const dept = document.getElementById('stuDept').value;
+            const grade = document.getElementById('stuGrade').value;
+            if (!name || !age || !dept || !grade) return alert("Fill all fields!");
+            const student = { name, age, dept, grade };
+            students.push(student);
+            renderStudents();
+            document.getElementById('stuName').value = '';
+            document.getElementById('stuAge').value = '';
+            document.getElementById('stuDept').value = '';
+            document.getElementById('stuGrade').value = '';
+        }
+
+        function renderStudents() {
+            const table = document.getElementById('studentTable');
+            table.innerHTML = '';
+            students.forEach((s, i) => {
+                const row = table.insertRow();
+                row.insertCell(0).innerText = s.name;
+                row.insertCell(1).innerText = s.age;
+                row.insertCell(2).innerText = s.dept;
+                row.insertCell(3).innerText = s.grade;
+                const cell = row.insertCell(4);
+                const delBtn = document.createElement('button');
+                delBtn.innerText = 'Delete';
+                delBtn.className = 'delete-btn';
+                delBtn.onclick = () => { students.splice(i, 1); renderStudents(); };
+                cell.appendChild(delBtn);
+            });
+        }
+
+        // Teachers
+        function addTeacher() {
+            const name = document.getElementById('teacherName').value;
+            const dept = document.getElementById('teacherDept').value;
+            const subject = document.getElementById('teacherSubject').value;
+            if (!name || !dept || !subject) return alert("Fill all fields!");
+            const teacher = { name, dept, subject };
+            teachers.push(teacher);
+            renderTeachers();
+            document.getElementById('teacherName').value = '';
+            document.getElementById('teacherDept').value = '';
+            document.getElementById('teacherSubject').value = '';
+        }
+
+        function renderTeachers() {
+            const table = document.getElementById('teacherTable');
+            table.innerHTML = '';
+            teachers.forEach((t, i) => {
+                const row = table.insertRow();
+                row.insertCell(0).innerText = t.name;
+                row.insertCell(1).innerText = t.dept;
+                row.insertCell(2).innerText = t.subject;
+                const cell = row.insertCell(3);
+                const delBtn = document.createElement('button');
+                delBtn.innerText = 'Delete';
+                delBtn.className = 'delete-btn';
+                delBtn.onclick = () => { teachers.splice(i, 1); renderTeachers(); };
+                cell.appendChild(delBtn);
+            });
+        }
+    </script>
+</body>
+
+</html>
